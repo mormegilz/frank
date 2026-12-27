@@ -13,8 +13,9 @@
 
   var STORAGE_KEY = "toolConcept";
 
-  // Elenco canonico dei 23 capitoli (progetti) per la barra inferiore di Concept 3
+  // Elenco canonico dei capitoli: Cover (index3.html) + 23 progetti (ZERO numeri!)
   var CHAPTERS = [
+    ["__cover__", "Cover"],
     ["masure-dom-ino", "Masure Dom-ino"],
     ["xrismos", "Xrismos"],
     ["four-seasons", "Four Seasons"],
@@ -39,6 +40,17 @@
     ["biennale-architettura-2016", "Biennale Architettura 2016"],
     ["modellini", "Modellini"],
   ];
+
+  function chapterHref(slug, prefix) {
+    if (slug === "__cover__") return prefix + "index3.html";
+    return prefix + "works/" + slug + "/?c=3";
+  }
+
+  function currentChapterSlug() {
+    if (document.body && document.body.classList.contains("page-home")) return "__cover__";
+    var m = window.location.pathname.match(/\/works\/([^/]+)\/?/);
+    return m ? m[1] : "";
+  }
 
   function getActiveConcept() {
     var params = new URLSearchParams(window.location.search);
@@ -576,7 +588,45 @@
       wrap.appendChild(pRow);
     }
 
-    // Riga inferiore: Capitoli (tutti i 23 progetti, zero numeri!)
+    // Auto-scroll fluido al passaggio del mouse sui bordi sinistro/destro
+    function attachEdgeAutoScroll(strip) {
+      var raf = null;
+      var velocity = 0;
+
+      function tick() {
+        if (Math.abs(velocity) < 0.2) {
+          raf = null;
+          return;
+        }
+        strip.scrollLeft += velocity;
+        raf = requestAnimationFrame(tick);
+      }
+
+      strip.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var rect = strip.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        var ratio = (e.clientX - rect.left) / rect.width;
+        var edge = 0.16;
+        var maxSpeed = 9;
+        if (ratio < edge) {
+          velocity = -maxSpeed * (1 - ratio / edge);
+        } else if (ratio > 1 - edge) {
+          velocity = maxSpeed * ((ratio - (1 - edge)) / edge);
+        } else {
+          velocity = 0;
+        }
+        if (velocity !== 0 && !raf) {
+          raf = requestAnimationFrame(tick);
+        }
+      });
+
+      strip.addEventListener("pointerleave", function () {
+        velocity = 0;
+      });
+    }
+
+    // Riga inferiore: Capitoli (Cover + tutti i 23 progetti, zero numeri!)
     var cRow = document.createElement("div");
     cRow.className = "book-nav-row";
     var cLbl = document.createElement("span");
@@ -585,7 +635,7 @@
     cRow.appendChild(cLbl);
 
     var cStrip = document.createElement("div");
-    cStrip.className = "book-nav-strip";
+    cStrip.className = "book-nav-strip book-chap-strip";
     var prefix = rootPrefix();
 
     CHAPTERS.forEach(function (pair) {
@@ -593,7 +643,7 @@
       var name = pair[1];
       var a = document.createElement("a");
       a.className = "book-chap-link";
-      a.href = prefix + "works/" + slug + "/?c=3";
+      a.href = chapterHref(slug, prefix);
       a.textContent = name;
       if (slug === activeSlug) {
         a.classList.add("is-active");
@@ -601,6 +651,7 @@
       }
       cStrip.appendChild(a);
     });
+    attachEdgeAutoScroll(cStrip);
     cRow.appendChild(cStrip);
     wrap.appendChild(cRow);
 
@@ -626,8 +677,12 @@
     };
   }
 
-  function wireBookStage(stageEl, track, prevBtn, nextBtn, pageMeta, activeSlug) {
+  function wireBookStage(stageEl, track, prevBtn, nextBtn, pageMeta, activeSlug, mountParent) {
     var total = track.children.length;
+    var prefix = rootPrefix();
+    var chapIdx = CHAPTERS.findIndex(function (p) { return p[0] === activeSlug; });
+    var prevChapSlug = chapIdx > 0 ? CHAPTERS[chapIdx - 1][0] : null;
+    var nextChapSlug = (chapIdx >= 0 && chapIdx < CHAPTERS.length - 1) ? CHAPTERS[chapIdx + 1][0] : null;
 
     function currentIdx() {
       var first = track.firstElementChild;
@@ -635,35 +690,64 @@
       return Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / w)));
     }
 
-    function goTo(idx) {
+    function goTo(idx, instant) {
       var target = Math.min(total - 1, Math.max(0, idx));
       var slide = track.children[target];
       if (!slide) return;
-      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
+      track.scrollTo({
+        left: slide.offsetLeft - track.offsetLeft,
+        behavior: instant ? "auto" : "smooth",
+      });
     }
 
-    var dual = buildDualNav(pageMeta, activeSlug, goTo);
-    stageEl.insertAdjacentElement("afterend", dual.el);
+    function goPrev() {
+      var idx = currentIdx();
+      if (idx > 0) {
+        goTo(idx - 1);
+      } else if (prevChapSlug) {
+        // Vai all'ULTIMA pagina del capitolo precedente (come girare pagina indietro in un libro!)
+        window.location.href = chapterHref(prevChapSlug, prefix) + "#last";
+      }
+    }
+
+    function goNext() {
+      var idx = currentIdx();
+      if (idx < total - 1) {
+        goTo(idx + 1);
+      } else if (nextChapSlug) {
+        // Vai alla PRIMA pagina del capitolo successivo!
+        window.location.href = chapterHref(nextChapSlug, prefix);
+      }
+    }
+
+    var dual = buildDualNav(pageMeta, activeSlug, function (i) { goTo(i); });
+    (mountParent || stageEl).insertAdjacentElement("afterend", dual.el);
 
     function sync() {
       var idx = currentIdx();
       dual.setActivePage(idx);
-      if (prevBtn) prevBtn.hidden = total < 2;
-      if (nextBtn) nextBtn.hidden = total < 2;
+      if (prevBtn) {
+        var canPrev = idx > 0 || !!prevChapSlug;
+        prevBtn.hidden = !canPrev;
+        if (idx === 0 && prevChapSlug) {
+          prevBtn.setAttribute("aria-label", "Previous chapter");
+        } else {
+          prevBtn.setAttribute("aria-label", "Previous page");
+        }
+      }
+      if (nextBtn) {
+        var canNext = idx < total - 1 || !!nextChapSlug;
+        nextBtn.hidden = !canNext;
+        if (idx === total - 1 && nextChapSlug) {
+          nextBtn.setAttribute("aria-label", "Next chapter");
+        } else {
+          nextBtn.setAttribute("aria-label", "Next page");
+        }
+      }
     }
 
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        var idx = currentIdx();
-        goTo(idx > 0 ? idx - 1 : total - 1);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        var idx = currentIdx();
-        goTo(idx < total - 1 ? idx + 1 : 0);
-      });
-    }
+    if (prevBtn) prevBtn.addEventListener("click", goPrev);
+    if (nextBtn) nextBtn.addEventListener("click", goNext);
 
     track.addEventListener("scroll", sync, { passive: true });
     track.addEventListener("wheel", function (e) {
@@ -677,12 +761,20 @@
       var dlg = document.getElementById("lightbox");
       if (dlg && dlg.open) return;
       if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === "ArrowLeft") goTo(Math.max(0, currentIdx() - 1));
-      if (e.key === "ArrowRight") goTo(Math.min(total - 1, currentIdx() + 1));
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
     });
 
     window.addEventListener("resize", sync);
-    requestAnimationFrame(sync);
+    // Se si arriva dal capitolo successivo con #last, apri direttamente l'ultima pagina!
+    if (window.location.hash === "#last" && total > 1) {
+      requestAnimationFrame(function () {
+        goTo(total - 1, true);
+        sync();
+      });
+    } else {
+      requestAnimationFrame(sync);
+    }
   }
 
   function createOverlayArrows(stageEl) {
@@ -708,18 +800,19 @@
     var main = document.querySelector("main");
     if (!main) return;
 
-    // Home 3 (index3.html)
+    // Home 3 (index3.html): testo FISSO a sinistra, sfogliamo solo le immagini a destra
     var homeShell = main.querySelector("[data-home-book]");
     if (homeShell) {
+      var hSplit = homeShell.querySelector(".home-book-split");
       var hStage = homeShell.querySelector(".book-stage");
       var hTrack = homeShell.querySelector(".book-track");
       if (hStage && hTrack) {
         var hArrows = createOverlayArrows(hStage);
         var hMeta = Array.prototype.slice.call(hTrack.children).map(function (sl) {
           var im = sl.querySelector("img");
-          return { thumb: im ? im.getAttribute("src") : "", label: im ? im.getAttribute("alt") : "Cover" };
+          return { thumb: im ? im.getAttribute("src") : "", label: im ? im.getAttribute("alt") : "Image" };
         });
-        wireBookStage(hStage, hTrack, hArrows.prev, hArrows.next, hMeta, "");
+        wireBookStage(hStage, hTrack, hArrows.prev, hArrows.next, hMeta, "__cover__", hSplit || hStage);
       }
       return;
     }

@@ -835,25 +835,27 @@ html[data-concept="3"] .page-work .work-pager {
   text-align: center;
 }
 
-/* Copertina index3: immagine SuperZoom subito visibile con titolo a lato/sotto */
-.book-cover-layout {
+/* Copertina index3: testo FISSO a sinistra, sfogliamo SOLO le foto a destra */
+.home-book-split {
   display: grid;
-  grid-template-columns: minmax(14rem, 0.8fr) minmax(18rem, 1.4fr);
+  grid-template-columns: minmax(14rem, 0.72fr) minmax(20rem, 1.48fr);
   gap: clamp(1rem, 3vw, 2.5rem);
-  align-items: center;
-  inline-size: 100%;
-  block-size: 100%;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding-inline: var(--gutter);
+}
+
+.home-book-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: start;
   min-block-size: 0;
 }
 
-.book-cover-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: start;
-}
-
-.book-cover-copy h1 {
+.home-book-copy h1 {
   margin: 0;
   font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.3rem);
   font-weight: 500;
@@ -861,37 +863,43 @@ html[data-concept="3"] .page-work .work-pager {
   line-height: 1.12;
 }
 
-.book-cover-copy p {
+.home-book-copy p {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-muted);
 }
 
-.book-cover-media {
-  block-size: 100%;
-  min-block-size: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.home-book-split .book-track {
+  padding-inline: 0;
 }
 
-.book-cover-media img {
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: var(--radius);
+.home-book-split .book-arrow-prev {
+  inset-inline-start: 0.85rem;
+}
+
+.home-book-split .book-arrow-next {
+  inset-inline-end: 0.85rem;
 }
 
 @media (max-width: 47.99rem) {
-  .book-cover-layout {
+  .home-book-split {
     grid-template-columns: 1fr;
+  }
+  .home-book-copy {
     text-align: center;
   }
-  .book-cover-copy {
-    text-align: center;
-  }
+}
+
+.book-arrow:disabled,
+.book-arrow[hidden] {
+  display: none;
+}
+
+/* Soft fade ai lati della barra capitoli quando scorre con il mouse */
+.book-chap-strip {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%);
+  padding-inline: 0.75rem;
 }
 
 /* Rail orizzontale per /works/ in Concept 3 (senza numeri) */
