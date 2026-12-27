@@ -12,7 +12,7 @@
 
   var STORAGE_KEY = "toolConcept";
   var LABELS = {
-    "": "Standard",
+    "": "Menu prototipi",
     "1": "1 · Monografia",
     "2": "2 · Tab",
     "3": "3 · Libro",
@@ -106,10 +106,12 @@
     ["", "1", "2", "3"].forEach(function (key) {
       var a = document.createElement("a");
       a.textContent = LABELS[key];
-      if (isHome) {
-        a.href = key ? (prefix + "index" + key + ".html") : (prefix + "index.html?c=0");
+      if (!key) {
+        a.href = prefix + "index.html";
+      } else if (isHome) {
+        a.href = prefix + "index" + key + ".html";
       } else {
-        a.href = key ? ("?c=" + key) : "?c=0";
+        a.href = "?c=" + key;
       }
       if (concept === key) {
         a.setAttribute("aria-current", "true");
@@ -803,6 +805,55 @@
     if (concept === "1") initConcept1();
     else if (concept === "2") initConcept2();
     else if (concept === "3") initConcept3();
+
+    // Tab handler per Home 2 (index2.html)
+    document.querySelectorAll("[data-home-tabs]").forEach(function (wrap) {
+      var btns = Array.prototype.slice.call(wrap.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(wrap.querySelectorAll('[role="tabpanel"]'));
+      function select(idx) {
+        btns.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === idx)); });
+        panels.forEach(function (p, i) { p.hidden = i !== idx; });
+      }
+      btns.forEach(function (b, i) {
+        b.addEventListener("click", function () { select(i); });
+      });
+      select(0);
+    });
+
+    // Horizontal controls generici per Home 3 (index3.html)
+    document.querySelectorAll("[data-home-book]").forEach(function (shell) {
+      var track = shell.querySelector(".book-track");
+      var prev = shell.querySelector('[data-bk="prev"]');
+      var next = shell.querySelector('[data-bk="next"]');
+      var count = shell.querySelector('[data-bk="count"]');
+      var bar = shell.querySelector(".book-progress-bar");
+      if (!track) return;
+      var total = track.children.length;
+      function update() {
+        var max = Math.max(1, track.scrollWidth - track.clientWidth);
+        var ratio = Math.min(1, Math.max(0, track.scrollLeft / max));
+        if (bar) bar.style.inlineSize = Math.max(8, Math.round(ratio * 100)) + "%";
+        var w = track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 24 : track.clientWidth;
+        var cur = Math.min(total, Math.max(1, Math.round(track.scrollLeft / w) + 1));
+        if (count) count.textContent = cur + " / " + total;
+      }
+      function step(dir) {
+        var w = track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 24 : track.clientWidth;
+        track.scrollBy({ left: dir * w, behavior: "smooth" });
+      }
+      if (prev) prev.addEventListener("click", function () { step(-1); });
+      if (next) next.addEventListener("click", function () { step(1); });
+      track.addEventListener("scroll", update, { passive: true });
+      track.addEventListener("wheel", function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          track.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+      window.addEventListener("resize", update);
+      requestAnimationFrame(update);
+    });
+
     mountConceptSwitcher(concept);
   });
 })();

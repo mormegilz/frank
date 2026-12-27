@@ -3,17 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Out Of Lab (T-O-O-L) | Architecture, Art, Design &amp; Landscape — Concept 2 · Scheda a Tab</title>
-  <meta name="description" content="The Out Of Lab (T-O-O-L). An experimental collaborative project investigating rural/urban areas through architecture, art, design, and landscape">
-  <link rel="canonical" href="https://www.theoutoflab.com/">
-  <meta property="og:title" content="The Out Of Lab (T-O-O-L) | Architecture, Art, Design &amp; Landscape">
-  <meta property="og:url" content="https://www.theoutoflab.com/">
-  <meta property="og:image" content="https://www.theoutoflab.com/wp-content/uploads/2023/10/T-O-O-L-logo-bold-mask-512.png">
+  <title>The Out Of Lab (T-O-O-L) — 2 · Scheda a Tab</title>
   <link rel="icon" href="assets/img/T-O-O-L-LOGO-HOME.png" type="image/png">
-  <link rel="stylesheet" href="assets/css/style.v3.css">
-  <link rel="stylesheet" href="assets/css/concepts.v3.css">
-  <script src="assets/js/main.v3.js" defer></script>
-  <script src="assets/js/concepts.v3.js" defer></script>
+  <link rel="stylesheet" href="assets/css/style.v4.css">
+  <link rel="stylesheet" href="assets/css/concepts.v4.css">
+  <script src="assets/js/main.v4.js" defer></script>
+  <script src="assets/js/concepts.v4.js" defer></script>
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -91,8 +86,15 @@
   </div>
 </header>
 <main id="main-content">
-  <section class="home-showcase" aria-label="SuperZoom Picnic">
-    <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="SUPERZOOM PICNIC 3">
+  <div class="home-tabs-wrap" data-home-tabs>
+    <div class="tabs-bar" role="tablist" aria-label="Home sections">
+      <button type="button" role="tab" aria-selected="true" aria-controls="ht-showcase">Showcase</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="ht-works">Works (23)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="ht-about">abOut</button>
+    </div>
+
+    <div class="home-tab-panel" id="ht-showcase" role="tabpanel">
+      <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="SUPERZOOM PICNIC 3">
       <div class="carousel-viewport">
       <figure class="carousel-slide is-active" aria-hidden="false">
         <img src="wp-content/uploads/2023/10/SuperZoom-Picnic-1-1-600x429.webp" data-full-src="wp-content/uploads/2023/10/SuperZoom-Picnic-1-1-600x429.webp" width="600" height="429" alt="The Out Of Lab - two persons having a Picnic on an asphalted road written with chalk-facing the camera" fetchpriority="high">
@@ -128,14 +130,48 @@
         <button type="button" class="carousel-btn" data-carousel-action="toggle" aria-pressed="false">Pause</button>
       </div>
     </div>
-    <div class="home-caption">
-      <h2>The SuperZoom Theorem</h2>
-      <p>The SuperZoom Road Architecture Theorem Picnic</p>
+      <div class="home-caption" style="margin-block-start:0.75rem;text-align:center;">
+        <h2>The SuperZoom Theorem</h2>
+        <p>The SuperZoom Road Architecture Theorem Picnic</p>
+      </div>
     </div>
-    <div class="home-cta">
-      <a class="text-link-cta" href="works/?c=2">Explore Works (Tab) →</a>
+
+    <div class="home-tab-panel" id="ht-works" role="tabpanel" hidden>
+      <ul class="home-mini-grid">
+        <li><a href="works/masure-dom-ino/?c=2"><img src="wp-content/uploads/2026/12/PA120274-crime-scene-copy-1-1024x768.webp" alt="Masure Dom-ino" loading="lazy"><span>Masure Dom-ino</span></a></li>
+        <li><a href="works/xrismos/?c=2"><img src="wp-content/uploads/2026/06/PC120460-1024x768.jpg" alt="Xrismos" loading="lazy"><span>Xrismos</span></a></li>
+        <li><a href="works/four-seasons/?c=2"><img src="wp-content/uploads/2024/07/4-Four-Seasons-Summer-1024x768.jpg" alt="Four Seasons" loading="lazy"><span>Four Seasons</span></a></li>
+        <li><a href="works/four-corners-pavilion/?c=2"><img src="wp-content/uploads/2024/07/View-3-1024x1024.jpg" alt="Four Corners Pavilion" loading="lazy"><span>Four Corners Pavilion</span></a></li>
+        <li><a href="works/driades/?c=2"><img src="wp-content/uploads/2023/10/Csmall-2-1024x576.jpg" alt="Driades" loading="lazy"><span>Driades</span></a></li>
+        <li><a href="works/situationist-headquarters-athens/?c=2"><img src="wp-content/uploads/2026/12/Gemini_Generated_Image_1d87063455f90b08-copy-1024x576.webp" alt="Situationist Headquarters" loading="lazy"><span>Situationist Headquarters</span></a></li>
+        <li><a href="works/side-effects/?c=2"><img src="wp-content/uploads/2026/12/5.jpg" alt="Side Effects" loading="lazy"><span>Side Effects</span></a></li>
+        <li><a href="works/fresh-air/?c=2"><img src="wp-content/uploads/2026/12/cascade13-copy-768x1024.webp" alt="Fresh Air" loading="lazy"><span>Fresh Air</span></a></li>
+        <li><a href="works/mobka/?c=2"><img src="wp-content/uploads/2023/09/C4-P1241092edit-768x1024.jpg" alt="MOBKA" loading="lazy"><span>MOBKA</span></a></li>
+        <li><a href="works/marcos-apartment/?c=2"><img src="wp-content/uploads/2023/09/D1-P1241139casetta-1024x771.jpg" alt="Marco’s Apartment" loading="lazy"><span>Marco’s Apartment</span></a></li>
+        <li><a href="works/stegosaurus/?c=2"><img src="wp-content/uploads/2023/09/P3120215small.jpg" alt="Stegosaurus" loading="lazy"><span>Stegosaurus</span></a></li>
+        <li><a href="works/stego/?c=2"><img src="wp-content/uploads/2023/09/11-1024x858.jpg" alt="Stegosaurus Carrying Case" loading="lazy"><span>Stegosaurus Carrying Case</span></a></li>
+        <li><a href="works/sand-roads/?c=2"><img src="wp-content/uploads/2023/09/P3270030_4-1024x576.jpg" alt="Roads of the Missing Sand" loading="lazy"><span>Roads of the Missing Sand</span></a></li>
+        <li><a href="works/king-kongs-cage/?c=2"><img src="wp-content/uploads/2023/09/radicali-crow-lab-846x1024.jpg" alt="King Kong’s Cage" loading="lazy"><span>King Kong’s Cage</span></a></li>
+        <li><a href="works/kato-kamareia/?c=2"><img src="wp-content/uploads/2026/12/Kato-kamareia-chora.webp" alt="Kato Kamareia, Chora" loading="lazy"><span>Kato Kamareia, Chora</span></a></li>
+        <li><a href="works/corten-sunset/?c=2"><img src="wp-content/uploads/2023/10/star-map-thumb.jpg" alt="Corten Sunset" loading="lazy"><span>Corten Sunset</span></a></li>
+        <li><a href="works/beebox/?c=2"><img src="wp-content/uploads/2023/09/P5150240edit-1024x730.jpg" alt="BEEBOX" loading="lazy"><span>BEEBOX</span></a></li>
+        <li><a href="works/periptero/?c=2"><img src="wp-content/uploads/2023/09/H-1-edited.jpg" alt="Periptero" loading="lazy"><span>Periptero</span></a></li>
+        <li><a href="works/this-old-house/?c=2"><img src="wp-content/uploads/2023/09/P4200917smal-1024x768.jpg" alt="This Old House" loading="lazy"><span>This Old House</span></a></li>
+        <li><a href="works/out-of-pompeii/?c=2"><img src="wp-content/uploads/2023/09/crawl1-e1697734092393.jpg" alt="Out of Pompeii" loading="lazy"><span>Out of Pompeii</span></a></li>
+        <li><a href="works/zooming-in/?c=2"><img src="wp-content/uploads/2026/12/Zooming-In-Front-Cover.jpg" alt="Zooming-In" loading="lazy"><span>Zooming-In</span></a></li>
+        <li><a href="works/biennale-architettura-2016/?c=2"><img src="wp-content/uploads/2023/10/GRECIA2.jpg" alt="Biennale Architettura 2016" loading="lazy"><span>Biennale Architettura 2016</span></a></li>
+        <li><a href="works/modellini/?c=2"><img src="wp-content/uploads/2026/12/summer2-1024x768.webp" alt="Modellini" loading="lazy"><span>Modellini</span></a></li>
+      </ul>
     </div>
-  </section>
+
+    <div class="home-tab-panel" id="ht-about" role="tabpanel" hidden>
+      <div class="home-about-card">
+        <h2>The Out Of Lab (T-O-O-L)</h2>
+        <p>Architecture, art, design and landscape research by Maria Kassola and Francesco Fontanella.</p>
+        <a class="text-link-cta" href="about/?c=2">Read manifesto &amp; watch Space Wars →</a>
+      </div>
+    </div>
+  </div>
 </main>
 <footer class="site-footer" id="contact">
   <div class="footer-inner">

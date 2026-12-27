@@ -786,3 +786,259 @@ html[data-concept="3"] .page-work .work-pager {
     min-block-size: 22rem;
   }
 }
+
+/* ==========================================================================
+   HOME DISTINTE E ZERO SCROLLBAR SU DESKTOP (v4)
+   ========================================================================== */
+
+@media (min-width: 52rem) {
+  html[data-concept="1"] .page-home,
+  html[data-concept="2"] .page-home,
+  html[data-concept="3"] .page-home {
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  html[data-concept="1"] .page-home main,
+  html[data-concept="2"] .page-home main,
+  html[data-concept="3"] .page-home main {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0.9rem;
+    overflow: hidden;
+  }
+
+  html[data-concept="1"] .page-home .site-footer,
+  html[data-concept="2"] .page-home .site-footer,
+  html[data-concept="3"] .page-home .site-footer {
+    padding-block: 0.5rem;
+  }
+
+  html[data-concept="1"] .page-home .footer-license,
+  html[data-concept="2"] .page-home .footer-license,
+  html[data-concept="3"] .page-home .footer-license {
+    display: none;
+  }
+}
+
+/* HOME 1 — Split-screen editoriale (testo + indice rapido | stage foto) */
+.home-mono {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.85fr) minmax(22rem, 1.35fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  min-block-size: 0;
+  flex: 1 1 auto;
+}
+
+.home-mono-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  text-align: start;
+}
+
+.home-mono-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.home-mono-title {
+  margin: 0;
+  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.home-mono-sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.home-mono-quick {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border-block-start: 1px solid var(--rule);
+}
+
+.home-mono-quick li {
+  border-block-end: 1px solid var(--rule);
+}
+
+.home-mono-quick a {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.42rem;
+  text-decoration: none;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.home-mono-quick a:hover {
+  color: var(--ink);
+}
+
+.home-mono-right {
+  min-block-size: 0;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-mono-right .carousel-viewport {
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 15rem);
+  aspect-ratio: 600 / 429;
+}
+
+@media (max-width: 51.99rem) {
+  .home-mono {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* HOME 2 — Interfaccia a Tab (Showcase | All 23 Works | About) */
+.home-tabs-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  inline-size: 100%;
+  max-inline-size: 74rem;
+  margin-inline: auto;
+}
+
+.home-tabs-wrap .tabs-bar {
+  margin-block-end: 0.9rem;
+  flex-shrink: 0;
+}
+
+.home-tab-panel {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.home-tab-panel[hidden] {
+  display: none !important;
+}
+
+.home-tab-panel .carousel {
+  inline-size: min(100%, 42rem);
+}
+
+.home-tab-panel .carousel-viewport {
+  inline-size: min(100%, calc(42dvh * 600 / 429));
+  max-block-size: calc(100dvh - 20rem);
+  margin-inline: auto;
+}
+
+.home-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem 0.75rem;
+  inline-size: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 64rem) {
+  .home-mini-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .home-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.home-mini-grid a {
+  display: block;
+  text-decoration: none;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+
+.home-mini-grid a:hover {
+  color: var(--ink);
+}
+
+.home-mini-grid img {
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  margin-block-end: 0.25rem;
+}
+
+.home-about-card {
+  max-inline-size: 56ch;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.home-about-card h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+
+.home-about-card p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* HOME 3 — Libro Orizzontale (copertina + 5 foto a piena altezza) */
+html[data-concept="3"] .page-home main {
+  max-inline-size: none;
+  padding-inline: 0;
+}
+
+.home-book-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.85rem;
+  max-inline-size: 38rem;
+  padding: 2rem;
+}
+
+.home-book-cover h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.home-book-cover p {
+  margin: 0;
+  color: var(--ink-muted);
+}
