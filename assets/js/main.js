@@ -41,7 +41,8 @@
       if (top + sRect.height > window.innerHeight - 16) {
         top = Math.max(16, tRect.top - sRect.height - 8);
       }
-      var left = Math.min(Math.max(16, tRect.left), window.innerWidth - sRect.width - 16);
+      var preferredLeft = tRect.right - sRect.width;
+      var left = Math.min(Math.max(16, preferredLeft), window.innerWidth - sRect.width - 16);
       submenu.style.top = top + "px";
       submenu.style.left = left + "px";
     }
