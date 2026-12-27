@@ -444,12 +444,12 @@ a:hover {
 .site-header.is-wide .dropdown-list[popover] {
   position: absolute;
   position-area: block-end span-inline-start;
-  position-try-fallbacks: flip-block, flip-inline;
+  position-try-fallbacks: flip-inline;
   inset: auto;
   height: auto;
   inline-size: max-content;
   max-inline-size: calc(100dvw - 2rem);
-  margin-block-start: 0.5rem;
+  margin: 0.5rem 0 0;
   padding: 1rem 1.35rem;
   background: var(--bg);
   border: 1px solid var(--rule-strong);
@@ -564,13 +564,21 @@ a:hover {
 }
 
 /* ==========================================================================
-   HOME — CAROSELLO SUPERZOOM PICNIC
+   HOME — CAROSELLO SUPERZOOM PICNIC (entra tutto in una schermata desktop)
    ========================================================================== */
 
+.page-home main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(0.75rem, 2dvh, 1.75rem);
+}
+
 .home-showcase {
+  inline-size: 100%;
   max-inline-size: 46rem;
   margin-inline: auto;
-  padding-block: clamp(1rem, 4vh, 3rem) var(--space-3);
+  padding-block: 0;
   text-align: center;
 }
 
@@ -580,6 +588,9 @@ a:hover {
 
 .carousel-viewport {
   position: relative;
+  inline-size: min(100%, calc(48dvh * 600 / 429));
+  max-inline-size: 42rem;
+  margin-inline: auto;
   aspect-ratio: 600 / 429;
   background: var(--bg-subtle);
   overflow: hidden;
@@ -665,11 +676,11 @@ a:hover {
 }
 
 .home-caption {
-  margin-block-start: var(--space-3);
+  margin-block-start: clamp(0.9rem, 2dvh, 1.5rem);
 }
 
 .home-caption h2 {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.25rem;
   font-size: var(--text-hero);
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -682,7 +693,7 @@ a:hover {
 }
 
 .home-cta {
-  margin-block-start: var(--space-4);
+  margin-block-start: clamp(0.9rem, 2dvh, 1.5rem);
 }
 
 .text-link-cta {
