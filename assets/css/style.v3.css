@@ -588,7 +588,7 @@ a:hover {
 
 .carousel-viewport {
   position: relative;
-  inline-size: min(100%, calc(48dvh * 600 / 429));
+  inline-size: min(100%, calc(44dvh * 600 / 429));
   max-inline-size: 42rem;
   margin-inline: auto;
   aspect-ratio: 600 / 429;

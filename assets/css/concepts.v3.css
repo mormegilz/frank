@@ -1,0 +1,788 @@
+/* ==========================================================================
+   THE OUT OF LAB (T-O-O-L) — Concept Prototypes Layer (v3)
+   Permette di provare 3 organizzazioni moderne usando le STESSE pagine e gli
+   STESSI media condivisi (zero duplicazioni):
+     data-concept="1" (index1.html) -> Studio Monografia (Split-view + Stage)
+     data-concept="2" (index2.html) -> Scheda a Tab (Griglia compatta + Tab)
+     data-concept="3" (index3.html) -> Libro Orizzontale (Scroll-snap X)
+   ========================================================================== */
+
+/* Barra discreta di test in alto/basso per saltare tra i 3 prototipi */
+.concept-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.65rem;
+  padding-block: 0.55rem;
+  padding-inline: var(--gutter);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  border-block-start: 1px solid var(--rule);
+}
+
+.concept-switcher-label {
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.concept-switcher a {
+  padding: 0.18rem 0.48rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--ink-muted);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.concept-switcher a:hover {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+.concept-switcher a[aria-current="true"] {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Utility stage galleria condivisa (Concept 1 & 2) */
+.stage-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-block-size: 0;
+}
+
+.stage-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-block-size: 16rem;
+}
+
+.stage-frame img,
+.stage-frame video {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.stage-frame video {
+  inline-size: 100%;
+  cursor: default;
+}
+
+.stage-frame .pdf-block {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-frame .pdf-frame {
+  flex: 1 1 auto;
+  block-size: auto;
+  min-block-size: 20rem;
+}
+
+.stage-caption {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-align: center;
+  min-block-size: 1.2em;
+}
+
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.stage-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.1rem;
+  min-block-size: 2rem;
+  padding: 0 0.65rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.stage-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.stage-thumbs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-block: 0.15rem 0.25rem;
+  scrollbar-width: none;
+}
+
+.stage-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.stage-thumb {
+  flex: 0 0 auto;
+  inline-size: 3.6rem;
+  block-size: 3.6rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.stage-thumb:hover,
+.stage-thumb:focus-visible {
+  opacity: 0.9;
+}
+
+.stage-thumb.is-active {
+  opacity: 1;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.stage-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.stage-thumb-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/*Nascondi scrollbar superflua sulle aree testuali interne dei concept */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   CONCEPT 1 — STUDIO MONOGRAFIA (index1.html)
+   - Works: split-view lista 2 colonne + anteprima live (1 schermata, 0 scroll)
+   - Singolo progetto: testo a sinistra + stage galleria a destra (1 schermata)
+   ========================================================================== */
+
+@media (min-width: 58rem) {
+  html[data-concept="1"] .page-works,
+  html[data-concept="1"] .page-work {
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  html[data-concept="1"] .page-works main,
+  html[data-concept="1"] .page-work main {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    padding-block: 1rem 0.9rem;
+    max-inline-size: 84rem;
+  }
+
+  html[data-concept="1"] .page-works .breadcrumb,
+  html[data-concept="1"] .page-work .breadcrumb {
+    margin-block-end: 0.5rem;
+  }
+
+  html[data-concept="1"] .page-works .page-header,
+  html[data-concept="1"] .page-work .page-header {
+    display: none;
+  }
+
+  /* Compact footer per stare in 100dvh */
+  html[data-concept="1"] .page-works .site-footer,
+  html[data-concept="1"] .page-work .site-footer {
+    padding-block: 0.55rem;
+  }
+  html[data-concept="1"] .page-works .footer-license,
+  html[data-concept="1"] .page-work .footer-license {
+    display: none;
+  }
+}
+
+/* Works split-view (lista + preview live) */
+.mono-works-split {
+  display: grid;
+  grid-template-columns: minmax(20rem, 1.05fr) minmax(20rem, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.mono-works-heading {
+  margin: 0 0 0.85rem;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.mono-works-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.75rem;
+  row-gap: 0.1rem;
+}
+
+.mono-works-list li {
+  border-block-end: 1px solid var(--rule);
+}
+
+.mono-works-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-block: 0.42rem;
+  text-decoration: none;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  transition: color 0.15s ease, padding-inline-start 0.15s ease;
+}
+
+.mono-works-list a .mono-idx {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.mono-works-list a:hover,
+.mono-works-list a:focus-visible,
+.mono-works-list a.is-active {
+  color: var(--ink);
+  font-weight: 500;
+  padding-inline-start: 0.25rem;
+}
+
+.mono-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-block-size: 0;
+  block-size: 100%;
+  justify-content: center;
+}
+
+.mono-preview-box {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-block-size: calc(100dvh - 15rem);
+  inline-size: 100%;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.mono-preview-box img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s ease;
+}
+
+.mono-preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mono-preview-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.mono-preview-link {
+  font-size: var(--text-sm);
+  text-decoration: none;
+  border-block-end: 1px solid var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 57.99rem) {
+  .mono-works-split {
+    grid-template-columns: 1fr;
+  }
+  .mono-works-list {
+    grid-template-columns: 1fr;
+  }
+  .mono-preview {
+    order: -1;
+  }
+}
+
+/* Pagina singolo progetto split-screen (testo | stage) */
+.mono-project-split {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.85fr) minmax(22rem, 1.35fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  flex: 1 1 auto;
+  min-block-size: 0;
+  align-items: stretch;
+}
+
+.mono-project-split.is-media-only {
+  grid-template-columns: 1fr;
+  max-inline-size: 62rem;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.mono-project-split.is-text-only {
+  grid-template-columns: 1fr;
+  max-inline-size: 48rem;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.mono-text-pane {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding-inline-end: 0.75rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.mono-text-pane::-webkit-scrollbar {
+  display: none;
+}
+
+.mono-project-title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.mono-text-pane .tool-lang-switch {
+  justify-content: flex-start;
+  margin-block: 0.5rem 0.75rem;
+}
+
+.mono-text-pane .tool-subtitle,
+.mono-text-pane .has-text-align-center {
+  text-align: start;
+}
+
+.mono-text-pane .tool-native-acc {
+  margin-inline: 0;
+  max-inline-size: none;
+}
+
+.mono-media-pane {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.mono-media-pane .stage-viewer {
+  flex: 1 1 auto;
+}
+
+.mono-media-pane .stage-frame {
+  flex: 1 1 auto;
+  max-block-size: calc(100dvh - 18rem);
+}
+
+html[data-concept="1"] .page-work .work-pager {
+  max-inline-size: none;
+  inline-size: 100%;
+  margin-block: 0.75rem 0;
+  padding-block-start: 0.65rem;
+}
+
+@media (max-width: 57.99rem) {
+  .mono-project-split {
+    grid-template-columns: 1fr;
+  }
+  .mono-media-pane .stage-frame {
+    max-block-size: 62dvh;
+  }
+}
+
+/* ==========================================================================
+   CONCEPT 2 — SCHEDA A TAB (index2.html)
+   - Works: griglia compatta 5-6 colonne (sta quasi tutta in 1 schermata)
+   - Singolo progetto: tab puliti (Overview | Gallery | Video | PDF)
+   ========================================================================== */
+
+html[data-concept="2"] .works-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem 0.9rem;
+}
+
+@media (max-width: 72rem) {
+  html[data-concept="2"] .works-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 44rem) {
+  html[data-concept="2"] .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+html[data-concept="2"] .work-card-title {
+  font-size: 0.76rem;
+  margin-block-start: 0.4rem;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  border-block-end: 1px solid var(--rule);
+  margin: 0 auto var(--space-3);
+  max-inline-size: 58rem;
+}
+
+.tabs-bar button {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0.6rem 0.2rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.tabs-bar button:hover {
+  color: var(--ink);
+}
+
+.tabs-bar button[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tabs-bar button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: var(--ink);
+}
+
+.tab-panel {
+  max-inline-size: 62rem;
+  margin-inline: auto;
+}
+
+.tab-panel[hidden] {
+  display: none !important;
+}
+
+.tab-panel .stage-frame {
+  block-size: min(60dvh, 32rem);
+}
+
+/* ==========================================================================
+   CONCEPT 3 — LIBRO / SLIDE ORIZZONTALI (index3.html)
+   - Works: rail orizzontale scroll-snap dei 23 progetti (0 scroll verticale)
+   - Singolo progetto: libro fotografico orizzontale a piena schermata
+   ========================================================================== */
+
+@media (min-width: 48rem) {
+  html[data-concept="3"] .page-works,
+  html[data-concept="3"] .page-work {
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  html[data-concept="3"] .page-works main,
+  html[data-concept="3"] .page-work main {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    padding-block: 0.9rem 0.7rem;
+    max-inline-size: none;
+  }
+
+  html[data-concept="3"] .page-works .breadcrumb,
+  html[data-concept="3"] .page-work .breadcrumb {
+    margin-block-end: 0.45rem;
+    padding-inline: var(--gutter);
+  }
+
+  html[data-concept="3"] .page-works .page-header,
+  html[data-concept="3"] .page-work .page-header {
+    display: none;
+  }
+
+  html[data-concept="3"] .page-works .site-footer,
+  html[data-concept="3"] .page-work .site-footer {
+    padding-block: 0.5rem;
+  }
+
+  html[data-concept="3"] .page-works .footer-license,
+  html[data-concept="3"] .page-work .footer-license {
+    display: none;
+  }
+}
+
+.book-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  gap: 0.65rem;
+}
+
+.book-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: var(--gutter);
+}
+
+.book-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.book-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.book-track {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding-inline: var(--gutter);
+  padding-block: 0.25rem;
+  scrollbar-width: none;
+}
+
+.book-track::-webkit-scrollbar {
+  display: none;
+}
+
+.book-slide {
+  flex: 0 0 100%;
+  min-block-size: 0;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  overflow: hidden;
+}
+
+.book-slide.is-text-slide {
+  justify-content: flex-start;
+  align-items: stretch;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.book-slide.is-text-slide::-webkit-scrollbar {
+  display: none;
+}
+
+.book-slide-text-inner {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+.book-slide img,
+.book-slide video {
+  max-inline-size: 100%;
+  max-block-size: calc(100% - 2rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.book-slide video {
+  cursor: default;
+}
+
+.book-slide .pdf-block {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-slide .pdf-frame {
+  flex: 1 1 auto;
+  block-size: auto;
+}
+
+.book-slide-caption {
+  margin: 0.65rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Rail orizzontale per /works/ in Concept 3 */
+.book-works-slide {
+  flex: 0 0 min(78dvw, 22rem);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.book-works-slide a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.book-works-slide .work-card-media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+}
+
+.book-works-slide img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.book-works-slide a:hover img {
+  transform: scale(1.03);
+}
+
+.book-works-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-block-start: 0.65rem;
+}
+
+.book-works-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.book-works-name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.book-progress {
+  block-size: 2px;
+  background: var(--rule);
+  margin-inline: var(--gutter);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.book-progress-bar {
+  block-size: 100%;
+  inline-size: 10%;
+  background: var(--ink);
+  transition: inline-size 0.2s ease;
+}
+
+html[data-concept="3"] .page-work .work-pager {
+  max-inline-size: none;
+  inline-size: 100%;
+  padding-inline: var(--gutter);
+  margin-block: 0.5rem 0;
+  padding-block-start: 0.5rem;
+}
+
+/* Mobile fallback per tutti i concept */
+@media (max-width: 47.99rem) {
+  .book-track {
+    min-block-size: 24rem;
+  }
+  .book-slide {
+    min-block-size: 22rem;
+  }
+}
