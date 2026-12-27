@@ -1,19 +1,44 @@
 /* ==========================================================================
-   THE OUT OF LAB (T-O-O-L) — Concept Prototypes JS (v5)
+   THE OUT OF LAB (T-O-O-L) — Concept Prototypes JS (v6)
    Solo i 2 prototipi tenuti (zero duplicazione di contenuti o media):
-     1 = Studio Monografia  (index1.html -> ?c=1)
-     3 = Libro Orizzontale  (index3.html -> ?c=3)
-   NOVITÀ v5:
-   - Nessun footerino "Layout test"
-   - I TESTI sono elementi navigabili (slide TXT / T1 / T2) alla pari delle
-     immagini, video e PDF, con switch lingua EN/EL/IT live nella barra in alto!
-   - Thumbnail strip sempre visibile in fondo anche su schermi desktop bassi.
+     1 = Studio Monografia  (index1.html -> ?c=1) — interni approvati + titoli
+         di coda scorrevoli di tutti i 23 progetti in home
+     3 = Libro Orizzontale  (index3.html -> ?c=3) — copertina con immagine,
+         pulsantoni semitrasparenti ‹ › dentro la slide, doppia barra in fondo
+         (Pagine interne + Capitoli/progetti), ZERO numerazione!
    ========================================================================== */
 
 (function () {
   "use strict";
 
   var STORAGE_KEY = "toolConcept";
+
+  // Elenco canonico dei 23 capitoli (progetti) per la barra inferiore di Concept 3
+  var CHAPTERS = [
+    ["masure-dom-ino", "Masure Dom-ino"],
+    ["xrismos", "Xrismos"],
+    ["four-seasons", "Four Seasons"],
+    ["four-corners-pavilion", "Four Corners Pavilion"],
+    ["driades", "Driades"],
+    ["situationist-headquarters-athens", "Situationist Headquarters"],
+    ["side-effects", "Side Effects"],
+    ["fresh-air", "Fresh Air"],
+    ["mobka", "MOBKA"],
+    ["marcos-apartment", "Marco’s Apartment"],
+    ["stegosaurus", "Stegosaurus"],
+    ["stego", "Stegosaurus Carrying Case"],
+    ["sand-roads", "Roads of the Missing Sand"],
+    ["king-kongs-cage", "King Kong’s Cage"],
+    ["kato-kamareia", "Kato Kamareia, Chora"],
+    ["corten-sunset", "Corten Sunset"],
+    ["beebox", "BEEBOX"],
+    ["periptero", "Periptero"],
+    ["this-old-house", "This Old House"],
+    ["out-of-pompeii", "Out of Pompeii"],
+    ["zooming-in", "Zooming-In"],
+    ["biennale-architettura-2016", "Biennale Architettura 2016"],
+    ["modellini", "Modellini"],
+  ];
 
   function getActiveConcept() {
     var params = new URLSearchParams(window.location.search);
@@ -35,6 +60,24 @@
     return "";
   }
 
+  function rootPrefix() {
+    var p = window.location.pathname;
+    if (p.indexOf("/works/") !== -1) {
+      var after = p.split("/works/")[1] || "";
+      return after.replace(/index\.html$/, "").replace(/^\/+|\/+$/g, "") ? "../../" : "../";
+    }
+    if (p.indexOf("/pgc_simply_gallery/") !== -1) return "../../";
+    if (p.indexOf("/about/") !== -1 || p.indexOf("/privacy-policy/") !== -1 || p.indexOf("/simply_galleries/") !== -1) {
+      return "../";
+    }
+    return "";
+  }
+
+  function currentWorkSlug() {
+    var m = window.location.pathname.match(/\/works\/([^/]+)\/?/);
+    return m ? m[1] : "";
+  }
+
   function isLocalHtmlHref(href) {
     if (!href) return false;
     if (/^(https?:|mailto:|tel:|#|javascript:|data:)/i.test(href)) return false;
@@ -54,7 +97,6 @@
       var hash = parts[1] ? "#" + parts[1] : "";
       if (/index[13]\.html$/.test(base) || /index\.html$/.test(base)) return;
 
-      // Il logo/brand riporta alla home del concept attivo (index1.html o index3.html)
       if (a.classList.contains("brand")) {
         var prefix = base.replace(/index\.html$/, "");
         if (prefix === "./" || prefix === "") prefix = "";
@@ -68,13 +110,10 @@
     });
   }
 
-  /* Estrae sia i TESTI (sezioni <details> o blocco testuale) sia i MEDIA come
-     sequenza unica navigabile alla pari! */
   function extractNavigableItems(article) {
     var langSwitch = article.querySelector(".tool-lang-switch");
     var hasLang = !!langSwitch;
 
-    // 1. Estrai slide di TESTO (una per ogni <details class="tool-native-acc"> se presenti, altrimenti un blocco unico)
     var textItems = [];
     var accordions = Array.prototype.slice.call(article.querySelectorAll("details.tool-native-acc"));
 
@@ -105,7 +144,6 @@
         });
       });
 
-      // Raccogli anche eventuale testo fuori dalle fisarmoniche (sottotitolo / intro)
       var extra = document.createElement("div");
       extra.innerHTML = article.innerHTML;
       extra.querySelectorAll("details, .tool-lang-switch, figure, img, video, .pdf-block, .wp-block-gallery").forEach(function (el) {
@@ -143,7 +181,6 @@
       }
     }
 
-    // 2. Estrai IMMAGINI (deduplicate)
     var mediaItems = [];
     var seenSrc = new Set();
     article.querySelectorAll("img").forEach(function (img) {
@@ -165,7 +202,6 @@
       });
     });
 
-    // 3. VIDEO
     article.querySelectorAll("video").forEach(function (vid) {
       var fig = vid.closest("figure");
       var cap = fig ? fig.querySelector("figcaption") : null;
@@ -179,7 +215,6 @@
       });
     });
 
-    // 4. PDF
     article.querySelectorAll(".pdf-block").forEach(function (pdf) {
       var iframe = pdf.querySelector("iframe");
       var title = pdf.querySelector(".pdf-block-title");
@@ -194,27 +229,21 @@
       });
     });
 
-    // Ordine naturale: prima la prima foto come copertina se il progetto è fotografico,
-    // oppure prima il testo se è discorsivo? Testo subito visibile come prima slide "TXT"
-    // affiancato da tutte le foto, video e PDF!
-    var items = textItems.concat(mediaItems);
     return {
-      items: items,
+      items: textItems.concat(mediaItems),
       langSwitch: hasLang ? langSwitch.cloneNode(true) : null,
     };
   }
 
   function wireLangSwitch(langSwitchEl, getScopeEl) {
-    if (!langSwitchEl) return;
+    if (!langSwitchEl) return null;
     var activeLang = "en";
-
     function applyTo(scope, lang) {
       if (!scope) return;
       scope.querySelectorAll(".tool-lang-panel").forEach(function (p) {
         p.hidden = p.getAttribute("data-lang") !== lang;
       });
     }
-
     langSwitchEl.querySelectorAll("[data-set-lang]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         activeLang = btn.getAttribute("data-set-lang");
@@ -222,27 +251,24 @@
           b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === activeLang));
         });
         applyTo(getScopeEl(), activeLang);
-        // Applica anche a eventuali slide di testo pre-create
         document.querySelectorAll(".stage-text-card, .book-slide-text-inner").forEach(function (el) {
           applyTo(el, activeLang);
         });
       });
     });
-
     return {
       apply: function (scope) { applyTo(scope, activeLang); },
     };
   }
 
   /* ------------------------------------------------------------------------
-     CONCEPT 1 — STUDIO MONOGRAFIA
+     CONCEPT 1 — STUDIO MONOGRAFIA (interni identici alla v5 approvata!)
      ------------------------------------------------------------------------ */
   function initConcept1() {
     var body = document.body;
     var main = document.querySelector("main");
     if (!main) return;
 
-    // /works/ -> split-view lista 2 colonne + anteprima live
     if (body.classList.contains("page-works")) {
       var grid = main.querySelector(".works-grid");
       if (!grid) return;
@@ -324,7 +350,6 @@
       show(0);
     }
 
-    // /works/<slug>/ -> Stage unico: TESTI + IMMAGINI + VIDEO + PDF navigabili insieme
     if (body.classList.contains("page-work")) {
       var article = main.querySelector("article.work-content");
       if (!article) return;
@@ -508,36 +533,174 @@
   }
 
   /* ------------------------------------------------------------------------
-     CONCEPT 3 — LIBRO / SLIDE ORIZZONTALI
+     CONCEPT 3 — LIBRO ORIZZONTALE (v6)
+     - Pulsantoni semitrasparenti ‹ › dentro la slide
+     - Doppia barra in fondo sempre visibile: Pagine interne + Capitoli
+     - ZERO numerazione!
      ------------------------------------------------------------------------ */
-  function attachHorizontalControls(track, prevBtn, nextBtn, counter, progressBar, total) {
-    function update() {
-      var max = Math.max(1, track.scrollWidth - track.clientWidth);
-      var ratio = Math.min(1, Math.max(0, track.scrollLeft / max));
-      if (progressBar) {
-        progressBar.style.inlineSize = Math.max(8, Math.round(ratio * 100)) + "%";
-      }
-      var first = track.firstElementChild;
-      var w = first ? (first.getBoundingClientRect().width + 16) : track.clientWidth;
-      var cur = Math.min(total, Math.max(1, Math.round(track.scrollLeft / w) + 1));
-      if (counter) counter.textContent = cur + " / " + total;
+  function buildDualNav(pageMeta, activeSlug, onGoToPage) {
+    var wrap = document.createElement("div");
+    wrap.className = "book-dual-nav";
+
+    // Riga superiore: Pagine interne al progetto / home
+    var pageBtns = [];
+    if (pageMeta && pageMeta.length > 0) {
+      var pRow = document.createElement("div");
+      pRow.className = "book-nav-row";
+      var pLbl = document.createElement("span");
+      pLbl.className = "book-nav-label";
+      pLbl.textContent = "Pages";
+      pRow.appendChild(pLbl);
+
+      var pStrip = document.createElement("div");
+      pStrip.className = "book-nav-strip";
+      pageMeta.forEach(function (pm, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "book-page-btn";
+        btn.setAttribute("aria-label", pm.label || "Page");
+        if (pm.thumb) {
+          var im = document.createElement("img");
+          im.src = pm.thumb;
+          im.alt = "";
+          im.loading = "lazy";
+          btn.appendChild(im);
+        } else {
+          btn.textContent = pm.badge || "TXT";
+        }
+        btn.addEventListener("click", function () { onGoToPage(idx); });
+        pStrip.appendChild(btn);
+        pageBtns.push(btn);
+      });
+      pRow.appendChild(pStrip);
+      wrap.appendChild(pRow);
     }
-    function step(dir) {
+
+    // Riga inferiore: Capitoli (tutti i 23 progetti, zero numeri!)
+    var cRow = document.createElement("div");
+    cRow.className = "book-nav-row";
+    var cLbl = document.createElement("span");
+    cLbl.className = "book-nav-label";
+    cLbl.textContent = "Chapters";
+    cRow.appendChild(cLbl);
+
+    var cStrip = document.createElement("div");
+    cStrip.className = "book-nav-strip";
+    var prefix = rootPrefix();
+
+    CHAPTERS.forEach(function (pair) {
+      var slug = pair[0];
+      var name = pair[1];
+      var a = document.createElement("a");
+      a.className = "book-chap-link";
+      a.href = prefix + "works/" + slug + "/?c=3";
+      a.textContent = name;
+      if (slug === activeSlug) {
+        a.classList.add("is-active");
+        a.setAttribute("aria-current", "page");
+      }
+      cStrip.appendChild(a);
+    });
+    cRow.appendChild(cStrip);
+    wrap.appendChild(cRow);
+
+    // Scorri automaticamente la barra dei capitoli al progetto attivo
+    requestAnimationFrame(function () {
+      var activeChap = cStrip.querySelector(".is-active");
+      if (activeChap) {
+        activeChap.scrollIntoView({ behavior: "auto", block: "nearest", inline: "center" });
+      }
+    });
+
+    return {
+      el: wrap,
+      setActivePage: function (idx) {
+        pageBtns.forEach(function (b, i) {
+          var act = i === idx;
+          b.classList.toggle("is-active", act);
+          if (act) {
+            b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+          }
+        });
+      },
+    };
+  }
+
+  function wireBookStage(stageEl, track, prevBtn, nextBtn, pageMeta, activeSlug) {
+    var total = track.children.length;
+
+    function currentIdx() {
       var first = track.firstElementChild;
       var w = first ? (first.getBoundingClientRect().width + 24) : track.clientWidth;
-      track.scrollBy({ left: dir * w, behavior: "smooth" });
+      return Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / w)));
     }
-    if (prevBtn) prevBtn.addEventListener("click", function () { step(-1); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { step(1); });
-    track.addEventListener("scroll", update, { passive: true });
+
+    function goTo(idx) {
+      var target = Math.min(total - 1, Math.max(0, idx));
+      var slide = track.children[target];
+      if (!slide) return;
+      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "smooth" });
+    }
+
+    var dual = buildDualNav(pageMeta, activeSlug, goTo);
+    stageEl.insertAdjacentElement("afterend", dual.el);
+
+    function sync() {
+      var idx = currentIdx();
+      dual.setActivePage(idx);
+      if (prevBtn) prevBtn.hidden = total < 2;
+      if (nextBtn) nextBtn.hidden = total < 2;
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        var idx = currentIdx();
+        goTo(idx > 0 ? idx - 1 : total - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        var idx = currentIdx();
+        goTo(idx < total - 1 ? idx + 1 : 0);
+      });
+    }
+
+    track.addEventListener("scroll", sync, { passive: true });
     track.addEventListener("wheel", function (e) {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.target.closest(".is-text-slide")) {
         e.preventDefault();
         track.scrollLeft += e.deltaY;
       }
     }, { passive: false });
-    window.addEventListener("resize", update);
-    requestAnimationFrame(update);
+
+    document.addEventListener("keydown", function (e) {
+      var dlg = document.getElementById("lightbox");
+      if (dlg && dlg.open) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "ArrowLeft") goTo(Math.max(0, currentIdx() - 1));
+      if (e.key === "ArrowRight") goTo(Math.min(total - 1, currentIdx() + 1));
+    });
+
+    window.addEventListener("resize", sync);
+    requestAnimationFrame(sync);
+  }
+
+  function createOverlayArrows(stageEl) {
+    var prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "book-arrow book-arrow-prev";
+    prev.setAttribute("aria-label", "Previous slide");
+    prev.textContent = "‹";
+
+    var next = document.createElement("button");
+    next.type = "button";
+    next.className = "book-arrow book-arrow-next";
+    next.setAttribute("aria-label", "Next slide");
+    next.textContent = "›";
+
+    stageEl.appendChild(prev);
+    stageEl.appendChild(next);
+    return { prev: prev, next: next };
   }
 
   function initConcept3() {
@@ -545,6 +708,23 @@
     var main = document.querySelector("main");
     if (!main) return;
 
+    // Home 3 (index3.html)
+    var homeShell = main.querySelector("[data-home-book]");
+    if (homeShell) {
+      var hStage = homeShell.querySelector(".book-stage");
+      var hTrack = homeShell.querySelector(".book-track");
+      if (hStage && hTrack) {
+        var hArrows = createOverlayArrows(hStage);
+        var hMeta = Array.prototype.slice.call(hTrack.children).map(function (sl) {
+          var im = sl.querySelector("img");
+          return { thumb: im ? im.getAttribute("src") : "", label: im ? im.getAttribute("alt") : "Cover" };
+        });
+        wireBookStage(hStage, hTrack, hArrows.prev, hArrows.next, hMeta, "");
+      }
+      return;
+    }
+
+    // /works/ -> rail orizzontale con pulsantoni overlay + barra capitoli (zero numeri)
     if (body.classList.contains("page-works")) {
       var grid = main.querySelector(".works-grid");
       if (!grid) return;
@@ -555,17 +735,14 @@
 
       var top = document.createElement("div");
       top.className = "book-topbar";
-      top.innerHTML =
-        '<h1 class="book-title">Works</h1>' +
-        '<div class="book-controls">' +
-          '<button type="button" class="stage-btn" data-bk="prev">←</button>' +
-          '<span data-bk="count"></span>' +
-          '<button type="button" class="stage-btn" data-bk="next">→</button>' +
-        '</div>';
+      top.innerHTML = '<h1 class="book-title">Works</h1>';
       shell.appendChild(top);
 
+      var stage = document.createElement("div");
+      stage.className = "book-stage";
       var track = document.createElement("div");
       track.className = "book-track";
+
       items.forEach(function (li, i) {
         var a = li.querySelector("a");
         var img = li.querySelector("img");
@@ -576,7 +753,7 @@
         link.href = a ? a.getAttribute("href") : "#";
         link.innerHTML =
           '<div class="work-card-media"><img loading="' + (i < 5 ? "eager" : "lazy") + '"></div>' +
-          '<div class="book-works-meta"><span class="book-works-num">' + String(i + 1).padStart(2, "0") + '</span><h2 class="book-works-name"></h2></div>';
+          '<h2 class="book-works-name"></h2>';
         var ni = link.querySelector("img");
         ni.src = img ? img.getAttribute("src") : "";
         ni.alt = ttl ? ttl.textContent.trim() : "";
@@ -584,19 +761,15 @@
         slide.appendChild(link);
         track.appendChild(slide);
       });
-      shell.appendChild(track);
 
-      var prog = document.createElement("div");
-      prog.className = "book-progress";
-      var bar = document.createElement("div");
-      bar.className = "book-progress-bar";
-      prog.appendChild(bar);
-      shell.appendChild(prog);
-
+      stage.appendChild(track);
+      var arrows = createOverlayArrows(stage);
+      shell.appendChild(stage);
       grid.replaceWith(shell);
-      attachHorizontalControls(track, top.querySelector('[data-bk="prev"]'), top.querySelector('[data-bk="next"]'), top.querySelector('[data-bk="count"]'), bar, items.length);
+      wireBookStage(stage, track, arrows.prev, arrows.next, [], "");
     }
 
+    // /works/<slug>/ -> libro con frecce overlay + doppia barra (Pagine + Capitoli)
     if (body.classList.contains("page-work")) {
       var article = main.querySelector("article.work-content");
       if (!article) return;
@@ -619,6 +792,8 @@
       h.textContent = projectTitle;
       topLeft.appendChild(h);
 
+      var stage = document.createElement("div");
+      stage.className = "book-stage";
       var track = document.createElement("div");
       track.className = "book-track";
 
@@ -628,16 +803,9 @@
         langCtrl = wireLangSwitch(extracted.langSwitch, function () { return track; });
       }
       top.appendChild(topLeft);
-
-      var ctrl = document.createElement("div");
-      ctrl.className = "book-controls";
-      ctrl.innerHTML =
-        '<button type="button" class="stage-btn" data-bk="prev" aria-label="Previous slide">←</button>' +
-        '<span data-bk="count" aria-live="polite"></span>' +
-        '<button type="button" class="stage-btn" data-bk="next" aria-label="Next slide">→</button>';
-      top.appendChild(ctrl);
       shell.appendChild(top);
 
+      var pageMeta = [];
       slides.forEach(function (item) {
         var sl = document.createElement("div");
         sl.className = "book-slide";
@@ -649,6 +817,7 @@
           inner.appendChild(item.bodyEl.cloneNode(true));
           if (langCtrl) langCtrl.apply(inner);
           sl.appendChild(inner);
+          pageMeta.push({ badge: item.badge || "TXT", label: item.caption || "Text" });
         } else if (item.type === "image") {
           var img = document.createElement("img");
           img.src = item.src;
@@ -675,6 +844,7 @@
             cap.textContent = item.caption;
             sl.appendChild(cap);
           }
+          pageMeta.push({ thumb: item.thumb, label: item.caption || "Image" });
         } else if (item.type === "video") {
           var vid = document.createElement("video");
           vid.controls = true;
@@ -688,6 +858,7 @@
             vc.textContent = item.caption;
             sl.appendChild(vc);
           }
+          pageMeta.push({ badge: "VID", label: item.caption || "Video" });
         } else if (item.type === "pdf") {
           var box = document.createElement("div");
           box.className = "pdf-block";
@@ -703,20 +874,16 @@
           ifr.src = item.src;
           ifr.title = item.title;
           sl.appendChild(box);
+          pageMeta.push({ badge: "PDF", label: item.title });
         }
         track.appendChild(sl);
       });
 
-      shell.appendChild(track);
-      var prog = document.createElement("div");
-      prog.className = "book-progress";
-      var bar = document.createElement("div");
-      bar.className = "book-progress-bar";
-      prog.appendChild(bar);
-      shell.appendChild(prog);
-
+      stage.appendChild(track);
+      var arrows = createOverlayArrows(stage);
+      shell.appendChild(stage);
       article.replaceWith(shell);
-      attachHorizontalControls(track, ctrl.querySelector('[data-bk="prev"]'), ctrl.querySelector('[data-bk="next"]'), ctrl.querySelector('[data-bk="count"]'), bar, slides.length);
+      wireBookStage(stage, track, arrows.prev, arrows.next, pageMeta, currentWorkSlug());
     }
   }
 
@@ -728,18 +895,5 @@
     }
     if (concept === "1") initConcept1();
     else if (concept === "3") initConcept3();
-
-    document.querySelectorAll("[data-home-book]").forEach(function (shell) {
-      var track = shell.querySelector(".book-track");
-      if (!track) return;
-      attachHorizontalControls(
-        track,
-        shell.querySelector('[data-bk="prev"]'),
-        shell.querySelector('[data-bk="next"]'),
-        shell.querySelector('[data-bk="count"]'),
-        shell.querySelector(".book-progress-bar"),
-        track.children.length
-      );
-    });
   });
 })();
